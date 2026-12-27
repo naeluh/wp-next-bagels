@@ -2,13 +2,14 @@ import React from 'react';
 
 import styles from './locationsTimes.module.css';
 import Location from './Location';
-import type { Edge, LocationTime } from '../lib/types';
+import type { Location as LocationType } from '../lib/types';
 
 type Props = {
-  locations: Edge<LocationTime>[];
+  heading?: string;
+  locations: LocationType[];
 };
 
-const LocationsTimes = ({ locations }: Props) => {
+const LocationsTimes = ({ heading, locations }: Props) => {
   return (
     <>
       <section
@@ -16,7 +17,7 @@ const LocationsTimes = ({ locations }: Props) => {
       >
         <div className='flex-1'>
           <h3 className='text-4xl md:text-6xl font-bold tracking-tighter leading-tight md:pr-8 font-serif mb-4 text-black'>
-            {'Locations & Times'}
+            {heading}
           </h3>
           <span className={styles.borderBottom}></span>
         </div>
@@ -27,13 +28,8 @@ const LocationsTimes = ({ locations }: Props) => {
         </p>
       ) : (
         <section className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12'>
-          {locations.map(({ node }) => (
-            <Location
-              title={node.title}
-              img={node.featuredImage}
-              times={node.dateTime?.dateAndTime ?? []}
-              key={node.id}
-            />
+          {locations.map(location => (
+            <Location {...location} key={location.name} />
           ))}
         </section>
       )}

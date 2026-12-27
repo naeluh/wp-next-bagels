@@ -2,16 +2,17 @@ import React from 'react';
 import styles from './bagelDefinition.module.css';
 
 type Props = {
-  title: string;
-  quote: string;
-  desc: string;
+  title?: string;
+  quote?: string;
+  text?: string;
+  photo?: string;
 };
 
-const BagelDefinition = ({ title, quote, desc }: Props) => {
+const BagelDefinition = ({ title, quote, text, photo }: Props) => {
   return (
     <section
       style={{
-        backgroundImage: `url('/static/images/the-mamalagel.jpg')`,
+        backgroundImage: photo ? `url("${encodeURI(photo)}")` : undefined,
       }}
       className={` ${styles.image} text-center z-0 px-5 py-32 bg-cover bg-center flex-col flex md:flex-row md:justify-between mb-16 md:mb-12 md:px-32 md:py-64 lg:items-center`}
     >
@@ -25,7 +26,7 @@ const BagelDefinition = ({ title, quote, desc }: Props) => {
         </h4>
         <div>
           <p className='text-lg leading-relaxed text-white font-medium'>
-            {desc}
+            {text}
           </p>
         </div>
       </div>

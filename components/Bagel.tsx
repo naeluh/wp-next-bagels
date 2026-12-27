@@ -1,12 +1,10 @@
 import React from 'react';
 import styles from './bagel.module.css';
 import FadeInDirection from './FadeInDirection';
-import type { WPImage } from '../lib/types';
 
 type Props = {
   title: string;
   desc?: string;
-  img?: { node: WPImage } | null;
 };
 
 const Bagel = ({ title, desc }: Props) => {

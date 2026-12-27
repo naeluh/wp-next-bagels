@@ -1,21 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { getAllPostsWithSlug } from '../lib/api';
+import { settings } from '../lib/content';
+import { pages } from '../lib/pages';
 
 const SITE = 'https://mamalagels.com';
 const ROUTES = [
   '',
   '/bagels',
-  '/brunch-bag',
+  ...(settings.brunchBags.enabled ? ['/brunch-bag'] : []),
   '/checkout',
-  '/location-times',
-  '/menu',
-  '/special-request',
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getAllPostsWithSlug();
+export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
-  return [...ROUTES, ...posts.map(({ node }) => `/${node.slug}`)].map(path => ({
+  return [...ROUTES, ...pages.map(({ slug }) => `/${slug}`)].map(path => ({
     url: SITE + path,
     lastModified,
     changeFrequency: 'daily',

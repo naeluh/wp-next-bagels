@@ -1,0 +1,14 @@
+{
+  "title": "Mămălagel's Bagels Locations and Times",
+  "description": "Mămălagel's Bagels Locations and Times to buy bagels",
+  "published": true,
+  "showInMenu": true,
+  "menuLabel": "Locations and Times",
+  "menuOrder": 2,
+  "sections": [
+    {
+      "type": "locations",
+      "heading": "Locations & Times"
+    }
+  ]
+}

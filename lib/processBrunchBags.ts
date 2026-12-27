@@ -1,6 +1,6 @@
 import moment from 'moment';
 import processDates from './processDates';
-import type { BlackOutDate, BookedDay } from './types';
+import type { BookedDay } from './types';
 
 export type BrunchBagDay = {
   day: moment.Moment | '';
@@ -12,7 +12,7 @@ export type BrunchBagDay = {
 
 export default async function processBrunchBags(
   data: BookedDay[] | undefined,
-  bbDates: BlackOutDate[]
+  bbDates: string[]
 ) {
   if (!data) {
     throw new Error('something went wrong with data');

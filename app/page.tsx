@@ -1,27 +1,17 @@
-import BagelDefinition from '../components/BagelDefinition';
+import type { Metadata } from 'next';
 import Container from '../components/Container';
-import FeaturedBagel from '../components/FeaturedBagel';
-import { getHomePageData } from '../lib/api';
+import Sections from '../components/Sections';
+import home from '../content/home.json';
+import type { Page } from '../lib/types';
 
-export default async function Home() {
-  const { featuredBagel, bagelDefinition } = await getHomePageData();
+const { title, description, sections } = home as Page;
+
+export const metadata: Metadata = { title, description };
+
+export default function Home() {
   return (
     <Container>
-      {featuredBagel && (
-        <FeaturedBagel
-          title={featuredBagel.bagelTitle}
-          subtitle={featuredBagel.bagelSubtitle}
-          desc={featuredBagel.bagelDescription}
-          img={featuredBagel.bagelImage}
-        />
-      )}
-      {bagelDefinition && (
-        <BagelDefinition
-          title={bagelDefinition.bagelTitle}
-          quote={bagelDefinition.bagelQuote}
-          desc={bagelDefinition.bagelDescription}
-        />
-      )}
+      <Sections sections={sections} />
     </Container>
   );
 }

@@ -8,8 +8,9 @@
   ],
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "build": "bun test && next build",
+    "start": "next start",
+    "test": "bun test"
   },
   "dependencies": {
     "@react-spring/web": "^10.1.2",

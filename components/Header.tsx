@@ -18,18 +18,17 @@ const Header = ({ navItems }: Props) => {
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const { state } = useStateMachine({ actions: { updateAction } });
-  const { bagelChips, bagelSelections, brunchBag } = state.data;
+  const { products, bagelSelections, brunchBag } = state.data;
   const { bags } = brunchBag;
-  const hideBagelChips =
-    Object.values(bagelChips).reduce((a, b) => a + b, 0) === 0 ? false : true;
+  const hasProducts = Object.values(products).some(quantity => quantity > 0);
   const [active, setActive] = useState(false);
   const [editBagels, setEditBagels] = useState('');
 
   useEffect(() => {
     setEditBagels(
-      hideBagelChips || bagelSelections.length > 0 ? 'Edit ' : 'Buy '
+      hasProducts || bagelSelections.length > 0 ? 'Edit ' : 'Buy '
     );
-  }, [hideBagelChips, bagelSelections, bags, state]);
+  }, [hasProducts, bagelSelections, bags, state]);
 
   useEffect(() => {
     const html = document.querySelector('html');
@@ -108,63 +107,6 @@ const Header = ({ navItems }: Props) => {
             fullWidth={false}
             onClick={() =>
               pathname === '/bagels' &&
-              width &&
-              width <= 1024 &&
-              setActive(!active)
-            }
-          />
-        </li>
-        <li>
-          <Button
-            link
-            url={'menu'}
-            type={''}
-            text={`The Bagels`}
-            disabled={false}
-            style={{
-              transition: 'all .15s ease',
-            }}
-            fullWidth={false}
-            onClick={() =>
-              pathname === '/menu' &&
-              width &&
-              width <= 1024 &&
-              setActive(!active)
-            }
-          />
-        </li>
-        <li>
-          <Button
-            link
-            url={'location-times'}
-            type={''}
-            text={`Locations and Times`}
-            disabled={false}
-            style={{
-              transition: 'all .15s ease',
-            }}
-            fullWidth={false}
-            onClick={() =>
-              pathname === '/location-times' &&
-              width &&
-              width <= 1024 &&
-              setActive(!active)
-            }
-          />
-        </li>
-        <li>
-          <Button
-            link
-            url={'special-request'}
-            type={''}
-            text={'Special 🥯 Request'}
-            disabled={false}
-            style={{
-              transition: 'all .15s ease',
-            }}
-            fullWidth={false}
-            onClick={() =>
-              pathname === '/special-request' &&
               width &&
               width <= 1024 &&
               setActive(!active)

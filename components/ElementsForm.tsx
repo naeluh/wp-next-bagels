@@ -4,8 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import updateAction from '../lib/updateAction';
 import { useStateMachine } from 'little-state-machine';
-import desc from '../lib/description';
-import { fetchPostJSON, fetchGetJSON } from '../utils/api-helpers';
+import type { Quote } from '../lib/pricing';
+import { fetchPostJSON } from '../utils/api-helpers';
 import { formatAmountForDisplay } from '../utils/stripe-helpers';
 import * as config from '../config';
 import {
@@ -44,27 +44,15 @@ const CARD_OPTIONS = {
   },
 };
 
-const percentage = (partialValue: number, totalValue: number) => {
-  return (partialValue / 100) * totalValue;
-};
-
-const formatCost = (number: number) => {
-  return Math.round((number + Number.EPSILON) * 100) / 100;
-};
-
-// Shape of the WordPress bagel chip rows stored in state.data.bagelChipData.
-type ChipData = { id: number; title: string; quantity: number };
-
 const Form = () => {
   const router = useRouter();
   const { actions, state } = useStateMachine({ actions: { updateAction } });
-  const stripeFee = formatCost(percentage(2.9, state?.data?.totalCost) + 0.3);
-  const processingFee = formatCost(
-    state?.data?.brunchBag.bags.length > 0 ? 3 : 1
+  // Always the server's price, so what is shown is what is charged.
+  const [quote, setQuote] = useState<(Quote & { codeError?: string }) | null>(
+    null
   );
-  const totalFee = stripeFee + processingFee;
+  const [code, setCode] = useState('');
   const [input, setInput] = useState({
-    customDonation: state?.data?.totalCost + totalFee,
     cardholderName: '',
     cardholderEmail: '',
     cardholderPhone: '',
@@ -79,7 +67,6 @@ const Form = () => {
     status: 'initial',
   });
   const [errorMessage, setErrorMessage] = useState('');
-  const [description, setDescription] = useState('');
 
   const oldState = state?.data;
   // Copy of the paid order; the cart is reset right after payment succeeds.
@@ -89,12 +76,31 @@ const Form = () => {
   const elements = useElements();
   const ref = useRef<HTMLSpanElement>(null);
 
+  const cart = {
+    bagelSelections: oldState.bagelSelections,
+    products: oldState.products,
+    brunchBag: { bags: oldState.brunchBag.bags },
+  };
+
+  const updateQuote = async () => {
+    try {
+      const answer = await fetchPostJSON('/api/quote', { cart, code });
+      if (!answer.lines) throw new Error(answer.message);
+      setQuote(answer);
+      clearError('order');
+    } catch (error) {
+      setPayment({ status: 'error', source: 'order' });
+      setErrorMessage((error as Error).message);
+    }
+  };
+
   // if total cost is 0 we dont need to checkout.
   // Redirect back to the bagels page
   useEffect(() => {
-    setDescription(desc(state));
     if (state?.data?.totalCost === 0) {
       router.push(`/`);
+    } else {
+      updateQuote();
     }
   }, []);
 
@@ -142,29 +148,6 @@ const Form = () => {
     }
   };
 
-  const updateBagelChipsQuantity = (
-    chips: Record<string, number>,
-    chipData: unknown[]
-  ) => {
-    if (!chips && !chipData) return false;
-
-    const handleUpdateQuantity = async (id: number, quantity: number) =>
-      await fetchGetJSON(`/api/wp?id=${id}&quantity=${quantity}`);
-
-    Object.entries(chips).forEach(chip => {
-      (chipData as ChipData[]).forEach(data => {
-        if (chip[0] === data.title) {
-          if (chip[1] > 0) {
-            const newQuantity = data.quantity - chip[1];
-            handleUpdateQuantity(data.id, newQuantity);
-          }
-        }
-      });
-    });
-
-    return true;
-  };
-
   // Editing the part of the form an error belongs to clears that error, so it
   // shows only while the problem it describes can still be there.
   const clearError = (source: string) =>
@@ -186,22 +169,36 @@ const Form = () => {
     if (!e.currentTarget.reportValidity()) return;
     setPayment({ status: 'processing' });
 
-    // Create a PaymentIntent with the specified amount.
+    // Create a PaymentIntent. The server prices the cart again and refuses if
+    // the result differs from the total shown here.
     const response = await fetchPostJSON('/api/payment_intents', {
-      amount: input.customDonation,
+      cart,
+      code, // as typed: if it wasn't applied yet, the server asks to confirm the new total
+      total: quote?.total,
       name: input.cardholderName,
       email: input.cardholderEmail,
       phone: input.cardholderPhone,
-      description: description,
-    });
+      pickup: {
+        location: oldState.location && oldState.location.value,
+        date: oldState.time && oldState.time.value,
+      },
+      delivery: {
+        date: oldState.brunchBag.deliveryDate,
+        addressOne: input.addressOne,
+        addressTwo: input.addressTwo,
+        city: input.city,
+        state: input.state,
+        zip: input.zip,
+      },
+    }).catch((error: Error) => ({ message: error.message }));
 
-    setPayment(response);
-
-    if (response.statusCode === 500) {
+    if (!response.client_secret) {
+      if (response.quote) setQuote(response.quote);
       setPayment({ status: 'error', source: 'details' });
-      setErrorMessage(response.message);
+      setErrorMessage(response.message ?? 'An unknown error occured');
       return;
     }
+    setPayment(response);
 
     // Get a reference to a mounted CardElement. Elements knows how
     // to find your CardElement because there can only ever be one of
@@ -229,29 +226,12 @@ const Form = () => {
     } else if (paymentIntent) {
       setPayment(paymentIntent);
 
-      await fetchGetJSON(
-        `/api/brunch?day=${
-          state?.data?.brunchBag.deliveryDate
-        }&bags=${JSON.stringify(state?.data?.brunchBag.bags)}`
-      );
-
-      await fetchGetJSON(
-        encodeURI(
-          `/api/email?desc=${description}&name=${input.cardholderName}&phone=${input.cardholderPhone}&email=${input.cardholderEmail}&time=${oldState.formattedDate}&location=${oldState.formattedLocation}&cost=${input.customDonation}&deliveryDate=${oldState.brunchBag.deliveryDate}&addresOne=${input.addressOne}&addresTwo=${input.addressTwo}&city=${input.city}&state=${input.state}&zip=${input.zip}&fee=${totalFee}`
-        )
-      );
-
-      updateBagelChipsQuantity(
-        state?.data?.bagelChips,
-        state?.data?.bagelChipData
-      );
-
+      // The receipt is emailed by /api/webhooks when Stripe confirms the payment.
       // Reset Value on 'succeeded'
       setPaidOrder(oldState);
       actions.updateAction({
         bagelSelections: [],
-        bagelChips: {},
-        bagelChipData: [],
+        products: {},
         location: '',
         time: '',
         formattedDate: '',
@@ -330,11 +310,39 @@ const Form = () => {
               </span>
             </fieldset>
             <PaymentStatus status={payment.status} />
-            <p className='mb-4'>Processing Fee:&nbsp;${totalFee.toFixed(2)}</p>
+            <div className='flex items-center my-4'>
+              <input
+                value={code}
+                onChange={e => setCode(e.target.value)}
+                onKeyDown={e => {
+                  // Enter applies the code instead of paying.
+                  if (e.key !== 'Enter') return;
+                  e.preventDefault();
+                  updateQuote();
+                }}
+                placeholder='Discount code'
+                aria-label='Discount code'
+                className='bg-white w-full border-8 border-m-black placeholder-m-black text-m-black p-4 mr-4 uppercase placeholder:normal-case'
+              />
+              <Button type='button' text='Apply' onClick={updateQuote} />
+            </div>
+            {quote?.codeError && (
+              <p className='text-m-red mb-4'>{quote.codeError}</p>
+            )}
+            {quote && quote.discount > 0 && (
+              <p className='mb-4'>
+                Discount ({quote.code}):&nbsp;-
+                {formatAmountForDisplay(quote.discount, config.CURRENCY)}
+              </p>
+            )}
+            <p className='mb-4'>
+              Processing Fee:&nbsp;
+              {quote && formatAmountForDisplay(quote.fee, config.CURRENCY)}
+            </p>
             <p className='text-2xl font-serif'>
               Total:&nbsp;
-              <span className=' font-sans'>
-                {formatAmountForDisplay(input.customDonation, config.CURRENCY)}
+              <span className='font-sans' id='checkout-total'>
+                {quote && formatAmountForDisplay(quote.total, config.CURRENCY)}
               </span>
             </p>
             <Button
@@ -342,7 +350,8 @@ const Form = () => {
               text={`Pay`}
               disabled={
                 !['initial', 'succeeded', 'error'].includes(payment.status) ||
-                !stripe
+                !stripe ||
+                !quote
               }
               style={{ transition: 'all .15s ease' }}
               onClick={() => {}}

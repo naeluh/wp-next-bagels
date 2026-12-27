@@ -1,0 +1,18 @@
+{
+  "dozenName": "Baker's Dozen",
+  "dozenPrice": 20,
+  "halfDozenPrice": 12,
+  "banner": {
+    "on": false,
+    "text": "",
+    "link": "",
+    "start": "",
+    "end": ""
+  },
+  "brunchBags": {
+    "enabled": false,
+    "small": 15,
+    "large": 20,
+    "blackoutDates": []
+  }
+}

@@ -1,97 +1,95 @@
-// Shapes of the WordPress (WPGraphQL) data this site reads. Only fields the UI uses.
+// Shapes of the files in content/ (edited in Pages CMS, see .pages.yml).
+// All dates are YYYY-MM-DD.
 
-export type Edge<T> = { node: T };
+export type Bagel = { name: string; description?: string; available: boolean };
 
-export type WPImage = {
-  sourceUrl: string;
-  altText?: string;
-  srcSet?: string;
-  mimeType?: string;
+export type Product = {
+  name: string;
+  description?: string;
+  price: number;
+  photo?: string;
+  available: boolean;
 };
 
-export type Bagel = {
-  id: string;
-  title: string;
-  content?: string;
-  featuredImage?: { node: WPImage } | null;
+export type Location = {
+  name: string;
+  address: string;
+  photo?: string;
+  dates?: string[];
+  pickup: boolean;
+  showOnPage: boolean;
 };
 
-export type BagelChip = {
-  id: string;
-  databaseId: number;
-  title: string;
-  bagelChipsDetails: {
-    quantity: number | null;
-    isThisBagelChipTypeAvailable: boolean | null;
-  };
+export type Promo = {
+  code: string;
+  type: 'percent' | 'amount';
+  value: number;
+  active: boolean;
+  start?: string;
+  end?: string;
+  minimumOrder?: number;
 };
 
-export type PickupLocation = {
-  title: string;
-  pickupLocationId?: string;
-  location: {
-    locationName: string;
-    locationAddress: string;
-    blackoutDates?: string | null;
-    locationDates?: { locationDate: string }[] | null;
-  };
-};
-
-export type Prices = {
-  halfDozenPrice: number;
+export type Settings = {
+  dozenName?: string;
   dozenPrice: number;
-  dozenName?: string | null;
-  bagelChipsPrice: number;
-  brunchBagLarge?: number;
-  brunchBagSmall?: number;
+  halfDozenPrice: number;
+  banner?: {
+    on?: boolean;
+    text?: string;
+    link?: string;
+    start?: string;
+    end?: string;
+  };
+  brunchBags: {
+    enabled: boolean;
+    small: number;
+    large: number;
+    blackoutDates?: string[];
+  };
 };
 
-export type LocationTime = {
-  id: string;
+export type Section =
+  | { type: 'featuredBagel'; title?: string; subtitle?: string; photo?: string }
+  | {
+      type: 'photoQuote';
+      title?: string;
+      quote?: string;
+      text?: string;
+      photo?: string;
+    }
+  | { type: 'intro'; heading?: string; text?: string; note?: string }
+  | { type: 'bagelMenu' }
+  | { type: 'products'; heading?: string }
+  | { type: 'locations'; heading?: string }
+  | { type: 'text'; heading?: string; body?: string }
+  | {
+      type: 'promotion';
+      heading?: string;
+      text?: string;
+      photo?: string;
+      buttonLabel?: string;
+      buttonLink?: string;
+    }
+  | { type: 'specialRequest' };
+
+export type Page = {
   title: string;
-  content?: string;
-  dateTime?: {
-    dateAndTime?:
-      { dateAndTime?: string | null; textDate?: string | null }[] | null;
-  } | null;
-  featuredImage?: { node: WPImage } | null;
+  description?: string;
+  sections?: Section[];
 };
 
-export type HomePage = {
-  featuredBagel?: {
-    bagelTitle: string;
-    bagelSubtitle: string;
-    bagelDescription: string;
-    bagelImage: WPImage;
-  } | null;
-  bagelList?: {
-    bagelListTitle: string;
-    bagelListDescription: string;
-    bagelPriceTitle: string;
-    bagelPriceDescription: string;
-  } | null;
-  bagelDefinition?: {
-    bagelTitle: string;
-    bagelQuote: string;
-    bagelDescription: string;
-  } | null;
+export type SitePage = Page & {
+  slug: string;
+  published?: boolean;
+  showInMenu?: boolean;
+  menuLabel?: string;
+  menuOrder?: number;
 };
-
-export type Post = { title: string; slug: string; content: string };
 
 export type NavItem = { label: string; url: string };
 
-export type BlackOutDate = { blackOutDate: string };
-
-/** Payload of `getDataQuery`, fetched client-side on /bagels and /brunch-bag. */
-export type OrderData = {
-  allBagels: { edges: Edge<Bagel>[] };
-  pickupLocations: { edges: Edge<PickupLocation>[] };
-  allBagelChips: { edges: Edge<BagelChip>[] };
-  prices: { edges: Edge<{ prices: Prices }>[] };
-};
-
-/** One day of brunch-bag bookings from the receipts API (`/api/bags`). */
+/** One day of brunch-bag bookings (`/api/bags`). */
 export type BookedDay = { day?: string; bags?: { type: string }[] };
 
 export type Option = { label: string; value: string };

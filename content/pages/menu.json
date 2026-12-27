@@ -1,0 +1,19 @@
+{
+  "title": "Mămălagel's Bagels The Bagels",
+  "description": "Mămălagel's Bagels List of Bagels available",
+  "published": true,
+  "showInMenu": true,
+  "menuLabel": "The Bagels",
+  "menuOrder": 1,
+  "sections": [
+    {
+      "type": "intro",
+      "heading": "The Bagels",
+      "text": "Please eat or freeze our fresh bagels (no preservatives) within 24 hours of purchase. If you're freezing them and like your bagels toasted, slice them first so they can go straight from the freezer to the toaster. If frozen whole, let them thaw on the counter for at least 30 minutes, or microwave for about 10–30 seconds to defrost, then toast and enjoy! Bagels will last in the freezer for 3 to 4 months.",
+      "note": "PRICING\r\nSingle $2.50 | Half Dozen $12 | Baker's Dozen $20"
+    },
+    {
+      "type": "bagelMenu"
+    }
+  ]
+}

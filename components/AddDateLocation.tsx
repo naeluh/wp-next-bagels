@@ -10,12 +10,11 @@ import Modal from './Modal';
 import Button from './Button';
 import RadioButtons from './RadioButtons';
 import styles from './addDateLocation.module.css';
-import type { Option, PickupLocation } from '../lib/types';
-
-type LocationDates = PickupLocation['location']['locationDates'];
+import { longDate, openPickupDates } from '../lib/dates';
+import type { Option } from '../lib/types';
 
 type Props = {
-  locations: (Option & { locationData: PickupLocation['location'] })[];
+  locations: (Option & { dates?: string[] })[];
 };
 
 const AddDateLocation = ({ locations }: Props) => {
@@ -43,56 +42,12 @@ const AddDateLocation = ({ locations }: Props) => {
     };
   });
 
-  const convertDateFormat = (date: string) =>
-    new Date(date).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-
-  const formatDate = (date: string) => {
-    const d = new Date(date);
-    const ye = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(d);
-    const mo = new Intl.DateTimeFormat('en', { month: 'short' }).format(d);
-    const da = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(d);
-    return `${da}-${mo}-${ye}`;
-  };
-
-  const dateInPast = (firstDate: Date, secondDate: Date) => {
-    if (firstDate.setHours(0, 0, 0, 0) <= secondDate.setHours(0, 0, 0, 0)) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const mutateDateArray = (dates: LocationDates) => {
-    let dateArr: Option[] = [];
-    let d = new Date();
-    let futureDate = new Date(d.setDate(d.getDate() + 2));
-
-    if (!dates) return dateArr;
-    dateArr = dates
-      .filter(
-        ({ locationDate }) =>
-          locationDate &&
-          !dateInPast(new Date(formatDate(locationDate.toString())), futureDate)
-      )
-      .map(({ locationDate }) => {
-        return {
-          value: formatDate(locationDate.toString()),
-          label: convertDateFormat(locationDate.toString()),
-        };
-      });
-    return dateArr;
-  };
-
   const locationDates = locations.map(location => {
     return {
-      dates: location.locationData.locationDates
-        ? mutateDateArray(location.locationData.locationDates)
-        : [],
+      dates: openPickupDates(location.dates).map(date => ({
+        value: date,
+        label: longDate(date),
+      })),
       location: location.value,
     };
   });

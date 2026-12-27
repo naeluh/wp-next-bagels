@@ -7,18 +7,19 @@ import { useStateMachine } from 'little-state-machine';
 import AlertModal from './AlertModal';
 import BagelNumberField from './BagelNumberField';
 import Modal from './Modal';
+import { BRUNCH_BAGELS } from '../lib/constants';
 import type { BagelSet } from '../lib/store';
-import type { Bagel, Edge } from '../lib/types';
+import type { Bagel } from '../lib/types';
 
 type Props = {
   showModal: boolean;
   setShowModal: (show: boolean) => void;
-  bagelData: Edge<Bagel>[];
+  bagelData: Bagel[];
   brunchBagType: string;
   brunchBagID: number;
 };
 
-// Form fields are bagel titles mapped to counts.
+// Form fields are b0, b1, ... in the order of the bagels shown.
 type FormValues = Record<string, number>;
 
 const BrunchBagBagelSelectionsModal = ({
@@ -35,7 +36,7 @@ const BrunchBagBagelSelectionsModal = ({
   const [showAlertModal, setAlertShowModal] = useState(false);
   const limitedBagels = bagelData
     ? bagelData.filter(bagel =>
-        ['Mamalagel', 'Plain', 'Everything'].includes(bagel.node.title)
+        BRUNCH_BAGELS.includes(bagel.name)
       )
     : [];
 
@@ -60,7 +61,10 @@ const BrunchBagBagelSelectionsModal = ({
 
   const onSubmit = (data: FormValues) => {
     const vals = getValues();
-    const output = Object.entries(vals).map(([key, value]) => ({ key, value }));
+    const output = limitedBagels.map((bagel, index) => ({
+      key: bagel.name,
+      value: Number(vals[`b${index}`]) || 0,
+    }));
     state.data.brunchBag.bags[brunchBagID] = {
       id: brunchBagID,
       type: brunchBagType,
@@ -127,8 +131,8 @@ const BrunchBagBagelSelectionsModal = ({
         <section className='flex-col md:flex-column flex md:justify-between'>
           {limitedBagels &&
             limitedBagels.map(
-              bagel =>
-                bagel.node.title && (
+              (bagel, index) =>
+                bagel.name && (
                   <BagelNumberField
                     // BagelNumberField only reads .bagels, which BrunchBag shares with BagelSet
                     bagelSet={bagelSet as unknown as BagelSet | undefined}
@@ -139,8 +143,9 @@ const BrunchBagBagelSelectionsModal = ({
                     setValue={setValue}
                     getValues={getValues}
                     bagel={bagel}
+                    field={`b${index}`}
                     defaultValues={defaultValues}
-                    key={bagel.node.title}
+                    key={bagel.name}
                   />
                 )
             )}

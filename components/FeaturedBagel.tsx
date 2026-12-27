@@ -1,21 +1,18 @@
 import React from 'react';
 import Image from 'next/image';
 import styles from './bagel.module.css';
-import type { WPImage } from '../lib/types';
 
 type Props = {
   title?: string;
   subtitle?: string;
-  desc?: string;
-  img?: WPImage;
+  photo?: string;
 };
 
-const FeaturedBagel = ({ title, subtitle, img }: Props) => {
-  const imgSrc = img ? `${img.sourceUrl}` : ``;
+const FeaturedBagel = ({ title, subtitle, photo }: Props) => {
   return (
     <section className=' w-full px-5 py-6 flex-col md:flex-row flex lg:items-center md:justify-between mb-16 md:mb-24 md:px-4 md:py-4 border-m-yellow border-8'>
       <div className='relative mb-6 md:mb-0 flex-1 md:mr-8 lg:mr-16 w-full h-full'>
-        {img ? (
+        {photo ? (
           <span
             className={[
               'w-full h-full relative overflow-hidden block mb-8',
@@ -24,7 +21,7 @@ const FeaturedBagel = ({ title, subtitle, img }: Props) => {
             ].join(' ')}
           >
             <Image
-              src={imgSrc}
+              src={photo}
               alt='the mamalagel'
               fill
               style={{
@@ -45,7 +42,7 @@ const FeaturedBagel = ({ title, subtitle, img }: Props) => {
         )}
       </div>
       <div className='flex-1 relative'>
-        {img && (
+        {photo && (
           <div className='text-4xl md:text-6xl md:leading-10 md:pr-10 mb-4'>
             <div className='w-full overflow-hidden mb-6'>
               <img

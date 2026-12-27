@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import BrunchBagOrder from '../../components/BrunchBagOrder';
-import { getBrunchBagDates } from '../../lib/api';
+import { bagels, products, settings } from '../../lib/content';
 import { CMS_NAME } from '../../lib/constants';
 
 export const metadata: Metadata = {
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
   description: `${CMS_NAME} Mămălagel's 🥯 Brunch Bags Page`,
 };
 
-export default async function BrunchBagPage() {
-  return <BrunchBagOrder bbDates={await getBrunchBagDates()} />;
+export default function BrunchBagPage() {
+  if (!settings.brunchBags.enabled) notFound();
+  return (
+    <BrunchBagOrder bagels={bagels} products={products} settings={settings} />
+  );
 }

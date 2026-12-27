@@ -1,0 +1,205 @@
+# Forms for editing content/ at https://app.pagescms.org
+# Saving drops any key that has no field here: a new key in content/ needs a
+# field below (lib/content.test.ts checks this).
+media:
+  - name: images
+    label: Photos
+    input: public/uploads
+    output: /uploads
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 8MB
+
+settings:
+  commit:
+    identity: app
+
+components:
+  sections:
+    label: Page sections
+    description: The parts of the page, top to bottom. Add, drag to reorder, or remove.
+    type: block
+    list: true
+    blockKey: type
+    blocks:
+      - name: text
+        label: Text
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - name: body
+            label: Text
+            type: rich-text
+            options: { format: html }
+      - name: promotion
+        label: Promotion
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Text, type: text }
+          - { name: photo, label: Photo, type: image }
+          - { name: buttonLabel, label: Button text, type: string, description: "For example: Order now" }
+          - { name: buttonLink, label: Button link, type: string, description: "A page on this site, like bagels or menu, or a full web address." }
+      - name: products
+        label: Products (from the Products list)
+        fields:
+          - { name: heading, label: Heading, type: string }
+      - name: bagelMenu
+        label: Bagel menu (from the Bagels list)
+        fields:
+          - { name: note, label: Nothing to fill in, type: string, readonly: true }
+      - name: locations
+        label: Locations and dates (from the Locations list)
+        fields:
+          - { name: heading, label: Heading, type: string }
+      - name: intro
+        label: Heading and intro
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Text, type: text }
+          - { name: note, label: Extra line, type: text, description: "On the menu page this shows prices. It is plain text, so update it when prices change." }
+      - name: featuredBagel
+        label: Featured bagel
+        fields:
+          - { name: title, label: Name, type: string }
+          - { name: subtitle, label: Text, type: text }
+          - { name: photo, label: Photo, type: image }
+      - name: photoQuote
+        label: Quote on a photo
+        fields:
+          - { name: title, label: Heading, type: string }
+          - { name: quote, label: Quote, type: string }
+          - { name: text, label: Text, type: text }
+          - { name: photo, label: Background photo, type: image }
+      - name: specialRequest
+        label: Special request form
+        fields:
+          - { name: note, label: Nothing to fill in, type: string, readonly: true }
+
+content:
+  - name: bagels
+    label: Bagels
+    type: file
+    path: content/bagels.json
+    operations: { create: false, delete: false }
+    list:
+      collapsible: { collapsed: true, summary: "{name}" }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: available, label: Available, type: boolean, default: true, description: "Turn off to hide it from the menu and the order page." }
+
+  - name: products
+    label: Products
+    type: file
+    path: content/products.json
+    operations: { create: false, delete: false }
+    list:
+      collapsible: { collapsed: true, summary: "{name}" }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: price, label: Price in dollars, type: number, required: true, options: { min: 0.01, max: 500 } }
+      - { name: photo, label: Photo, type: image }
+      - { name: available, label: For sale, type: boolean, default: true, description: "Turn off to take it off the site." }
+
+  - name: locations
+    label: Locations and dates
+    type: file
+    path: content/locations.json
+    operations: { create: false, delete: false }
+    list:
+      collapsible: { collapsed: true, summary: "{name}" }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - { name: address, label: Address and hours, type: string, required: true, description: "For example: 311 S Main St, Poland, OH - PICKUP 11A-2P" }
+      - { name: photo, label: Photo, type: image }
+      - { name: dates, label: Dates, type: date, list: true, description: "Past dates disappear by themselves. Online orders close 3 days before each date." }
+      - { name: pickup, label: Customers can pick up online orders here, type: boolean, default: true }
+      - { name: showOnPage, label: Show on the Locations page, type: boolean, default: true }
+
+  - name: settings
+    label: Prices and banner
+    type: file
+    path: content/settings.json
+    operations: { create: false, delete: false }
+    fields:
+      - { name: dozenPrice, label: Dozen price, type: number, required: true, options: { min: 0.01, max: 500 } }
+      - { name: halfDozenPrice, label: Half dozen price, type: number, required: true, options: { min: 0.01, max: 500 } }
+      - { name: dozenName, label: What to call a dozen, type: string, description: "While this contains the word Baker, orders also say + 1 from the baker." }
+      - name: banner
+        label: Announcement banner
+        type: object
+        description: A yellow bar at the top of every page.
+        fields:
+          - { name: "on", label: Show the banner, type: boolean }
+          - { name: text, label: Text, type: string }
+          - { name: link, label: Link, type: string, description: "Optional. A page on this site, like menu, or a full web address." }
+          - { name: start, label: First day, type: date, default: "", description: "Optional." }
+          - { name: end, label: Last day, type: date, default: "", description: "Optional." }
+      - name: brunchBags
+        label: Brunch bags
+        type: object
+        fields:
+          - { name: enabled, label: Brunch bags on, type: boolean, description: "Opens the order page at /brunch-bag." }
+          - { name: small, label: Small bag price, type: number, required: true, options: { min: 0.01, max: 500 } }
+          - { name: large, label: Large bag price, type: number, required: true, options: { min: 0.01, max: 500 } }
+          - { name: blackoutDates, label: Sundays without delivery, type: date, list: true }
+
+  - name: promos
+    label: Discount codes
+    type: file
+    path: content/promos.json
+    operations: { create: false, delete: false }
+    list:
+      collapsible: { collapsed: true, summary: "{code}" }
+    fields:
+      - name: code
+        label: Code
+        type: string
+        required: true
+        description: "What customers type at checkout. These files are public, so don't use secret codes."
+        pattern: { regex: "^[A-Za-z0-9]+$", message: Use only letters and numbers }
+      - name: type
+        label: Kind of discount
+        type: select
+        required: true
+        default: percent
+        options:
+          values:
+            - { value: percent, label: Percent off }
+            - { value: amount, label: Dollars off }
+      - { name: value, label: How much, type: number, required: true, options: { min: 0.01, max: 500 }, description: "10 means 10% or $10." }
+      - { name: active, label: Active, type: boolean, default: true }
+      - { name: start, label: First day, type: date, default: "", description: "Optional." }
+      - { name: end, label: Last day, type: date, default: "", description: "Optional." }
+      - { name: minimumOrder, label: Smallest order in dollars, type: number, options: { min: 0 }, description: "Optional." }
+
+  - name: home
+    label: Home page
+    type: file
+    path: content/home.json
+    operations: { create: false, delete: false }
+    fields:
+      - { name: title, label: Browser tab title, type: string, required: true }
+      - { name: description, label: Description for Google, type: text }
+      - { name: sections, component: sections }
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: content/pages
+    format: json
+    subfolders: false
+    filename:
+      template: "{fields.menuLabel}.json"
+      field: create
+    view:
+      primary: menuLabel
+      fields: [menuLabel, published, showInMenu, menuOrder]
+    fields:
+      - { name: menuLabel, label: Name in the menu, type: string, required: true, description: "Also becomes the web address of a new page." }
+      - { name: title, label: Browser tab title, type: string, required: true }
+      - { name: description, label: Description for Google, type: text }
+      - { name: published, label: Published, type: boolean, default: false }
+      - { name: showInMenu, label: Show in the site menu, type: boolean, default: true }
+      - { name: menuOrder, label: Position in the menu, type: number, description: "Lower numbers come first." }
+      - { name: sections, component: sections }

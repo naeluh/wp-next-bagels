@@ -1,4 +1,4 @@
-import { createStore } from 'little-state-machine';
+import { createStore, type GlobalState } from 'little-state-machine';
 import type { BrunchBagDay } from './processBrunchBags';
 import type { Option } from './types';
 
@@ -14,14 +14,13 @@ declare module 'little-state-machine' {
   interface GlobalState {
     data: {
       bagelSelections: BagelSet[];
-      bagelChips: Record<string, number>;
-      bagelChipData: unknown[];
+      products: Record<string, number>; // name -> quantity
       location: Option | '';
       time: Option | '';
       totalCost: number;
       formattedDate: string;
       formattedLocation: string;
-      dozenName?: string; // from the dozen_name ACF field, saved when a bagel set is added
+      dozenName?: string; // from content/settings.json, saved when a bagel set is added
       brunchBagData: { dates?: Option[]; bb?: BrunchBagDay[] } | [];
       brunchBag: {
         bags: BrunchBag[];
@@ -38,12 +37,12 @@ declare module 'little-state-machine' {
   }
 }
 
-// Order state, persisted to sessionStorage by little-state-machine.
-createStore({
+// Order state, persisted to sessionStorage by little-state-machine. Rename the
+// store when this shape changes, so carts saved in the old shape are dropped.
+const initialState: GlobalState = {
   data: {
     bagelSelections: [],
-    bagelChips: {},
-    bagelChipData: [],
+    products: {},
     location: '',
     time: '',
     totalCost: 0.0,
@@ -62,4 +61,6 @@ createStore({
       },
     },
   },
-});
+};
+
+createStore(initialState, { name: 'mamalagels-cart-2' });

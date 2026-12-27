@@ -10,13 +10,15 @@ import type {
 } from 'react-hook-form';
 import styles from './bagelNumberField.module.css';
 import type { BagelSet } from '../lib/store';
-import type { Bagel, Edge } from '../lib/types';
+import type { Bagel } from '../lib/types';
 
 type Props = {
   register: UseFormRegister<FieldValues>;
   setValue: UseFormSetValue<FieldValues>;
   getValues: UseFormGetValues<FieldValues>;
-  bagel: Edge<Bagel>;
+  bagel: Bagel;
+  /** Form field name. Not the bagel's name: react-hook-form reads "St. Pat" as a path. */
+  field: string;
   setTotalBagels: Dispatch<SetStateAction<number>>;
   totalBagels: number;
   amount: number;
@@ -29,19 +31,18 @@ const BagelNumberField = ({
   setValue,
   getValues,
   bagel,
+  field,
   setTotalBagels,
   totalBagels,
   amount,
   bagelSet,
 }: Props) => {
   const [currentValue, setCurrentValue] = useState(
-    bagelSet
-      ? bagelSet.bagels.filter(b => b.key === bagel.node.title)[0].value
-      : 0
+    bagelSet?.bagels.find(b => b.key === bagel.name)?.value ?? 0
   );
 
   useEffect(() => {
-    setValue(bagel.node.title, currentValue);
+    setValue(field, currentValue);
     const sum = Object.values(getValues()).reduce(
       (a, b) => a + (Number(b) || 0),
       0
@@ -57,7 +58,7 @@ const BagelNumberField = ({
   return (
     <div className={styles.outerNumberContainer}>
       <label className='text-xl md:text-2xl tracking-tighter leading-tight md:leading-8 md:pr-8 font-serif font-black text-black px-5 flex items-center justify-center'>
-        {bagel.node.title}
+        {bagel.name}
       </label>
 
       <div className={styles.numberContainer}>
@@ -82,7 +83,7 @@ const BagelNumberField = ({
         </button>
 
         <input
-          {...register(bagel.node.title, { min: 0, max: amount })}
+          {...register(field, { min: 0, max: amount })}
           className='quantity font-serif font-black'
           min='0'
           max='12'

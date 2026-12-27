@@ -1,4 +1,8 @@
 import { CURRENCY, MIN_AMOUNT, MAX_AMOUNT } from '../../../config';
+import * as content from '../../../lib/content';
+import { today } from '../../../lib/dates';
+import { orderMetadata, type Checkout } from '../../../lib/order';
+import { OrderError, priceOrder } from '../../../lib/pricing';
 import { formatAmountForStripe } from '../../../utils/stripe-helpers';
 
 import Stripe from 'stripe';
@@ -11,29 +15,39 @@ const validateEmail = (email: string) => {
 
 export async function POST(req: Request) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-  const body = await req.json().catch(() => null);
+  const body: Checkout | null = await req.json().catch(() => null);
   if (!body) {
     return Response.json(
       { statusCode: 400, message: 'Invalid JSON' },
       { status: 400 }
     );
   }
-  // Create vars from body
-  const { amount }: { amount: number } = body;
-  const { email }: { email: string } = body;
-  const { phone }: { phone: string } = body;
-  const { name }: { name: string } = body;
-  const { description }: { description: string } = body;
+  const { email = '', phone = '', name = '' } = body;
 
   try {
-    // Validate the amount that was passed from the client.
+    // Priced here from content/; the browser's total is only compared, so
+    // nobody pays an amount they didn't see.
+    const day = today();
+    const quote = priceOrder(body.cart, content, body.code, day);
+    const amount = quote.total;
+    const metadata = orderMetadata(body, quote, content, day);
+    if (body.total !== amount) {
+      return Response.json(
+        {
+          statusCode: 409,
+          message: `Your total is now $${amount.toFixed(2)}. Please check it and pay again.`,
+          quote,
+        },
+        { status: 409 }
+      );
+    }
     if (!(amount >= MIN_AMOUNT && amount <= MAX_AMOUNT)) {
-      throw new Error('Invalid amount.');
+      throw new OrderError(`Orders must be under $${MAX_AMOUNT}.`);
     }
 
     // Validate the email that was passed from the client.
     if (!validateEmail(email)) {
-      throw new Error('Invalid email.');
+      throw new OrderError('Invalid email.');
     }
 
     // Create PaymentIntent from body params.
@@ -41,15 +55,16 @@ export async function POST(req: Request) {
       allowed_payment_method_types: ['card'],
       amount: formatAmountForStripe(amount, CURRENCY),
       currency: CURRENCY,
-      description: description ?? '',
+      description: quote.lines.join(' | ').slice(0, 1000),
+      metadata,
     };
 
     // Create Customer from body params.
     const paramsCustomer: Stripe.CustomerCreateParams = {
-      name: name ?? 'no name',
-      email: email ?? 'no email',
-      phone: phone ?? 'no phone',
-      description: description ?? 'no description',
+      name,
+      email,
+      phone,
+      description: quote.lines.join(' | ').slice(0, 350),
     };
 
     // Create payment
@@ -76,6 +91,12 @@ export async function POST(req: Request) {
 
     return Response.json(payment_intent);
   } catch (err) {
+    if (err instanceof OrderError) {
+      return Response.json(
+        { statusCode: 400, message: err.message },
+        { status: 400 }
+      );
+    }
     return Response.json(
       { statusCode: 500, message: (err as Error).message },
       { status: 500 }

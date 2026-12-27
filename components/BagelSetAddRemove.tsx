@@ -18,9 +18,10 @@ const BagelSetAddRemove = ({ editGroup, bagelSelection, show }: Props) => {
   const { state, actions } = useStateMachine({ actions: { updateAction } });
   const removeBagelSet = (array: BagelSet[], value: number) => {
     actions.updateAction({
-      bagelSelections: array.filter(item => {
-        return item.id !== value;
-      }),
+      // Ids double as array positions when a set is saved, so close the gap.
+      bagelSelections: array
+        .filter(item => item.id !== value)
+        .map((item, id) => ({ ...item, id })),
     });
   };
 

@@ -13,6 +13,10 @@ type Props = {
   url?: string;
 };
 
+// Links typed in Pages CMS can be a full URL, "/menu" or just "menu".
+export const toHref = (url = '') =>
+  /^(https?:\/\/|mailto:|tel:|\/)/.test(url) ? url : `/${url}`;
+
 const Button = ({
   type,
   text,
@@ -35,7 +39,7 @@ const Button = ({
     </button>
   ) : !disabled ? (
     <Link
-      href={`/${url}`}
+      href={toHref(url)}
       className={`${styles.mainButton}  ${fullWidth ? `w-full` : ``}`}
       style={style}
       onClick={onClick}
