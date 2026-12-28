@@ -96,7 +96,7 @@ async function send(to: string, subject: string, html: string) {
     return;
   }
   const body = new FormData();
-  body.set('from', "Mamalagels <no-reply@mamalagels.com>");
+  body.set('from', 'Mamalagels <sales@mamalagels.com>');
   body.set('to', to);
   if (ORDER_EMAIL) body.set('bcc', ORDER_EMAIL);
   body.set('subject', subject);

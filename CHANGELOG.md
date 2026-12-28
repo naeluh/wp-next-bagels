@@ -12,7 +12,7 @@
 
 ### Changed
 - Orders are priced on the server from `content/`; before, the browser sent the amount to charge. Checkout refuses if the total shown is out of date.
-- Receipts are sent through Mailgun when Stripe confirms the payment, and retried on failure. The online receipt is generated from the Stripe payment behind a signed link.
+- Receipts are sent through Mailgun when Stripe confirms the payment, and retried on failure. Order emails come from sales@mamalagels.com instead of no-reply@, so customers can reply. The online receipt is generated from the Stripe payment behind a signed link.
 - Orders are stored as metadata on the Stripe payment. Brunch-bag bookings are counted from it.
 - Brunch bags are behind a switch in `content/settings.json`, off by default.
 - The two WordPress location lists are one, so `/location-times` now shows locations.
