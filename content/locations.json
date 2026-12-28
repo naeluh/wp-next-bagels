@@ -2,9 +2,10 @@
   {
     "name": "Village Farmacy",
     "address": "Poland Library, 311 S Main St, Poland, OH - PICKUP 11A-2P",
-    "photo": "",
     "dates": [
-      "2026-12-23"
+      "2026-12-23",
+      "2027-01-09",
+      "2027-01-18"
     ],
     "pickup": true,
     "showOnPage": true
