@@ -2,28 +2,11 @@ import React from 'react';
 import FadeInDirection from './FadeInDirection';
 import Image from 'next/image';
 import styles from './bagel.module.css';
-import type { LocationTime, WPImage } from '../lib/types';
+import { longDate, today } from '../lib/dates';
+import type { Location as LocationType } from '../lib/types';
 
-type Props = {
-  title: string;
-  img?: { node: WPImage } | null;
-  times: NonNullable<NonNullable<LocationTime['dateTime']>['dateAndTime']>;
-};
-
-const Location = ({ title, img, times }: Props) => {
-  // Upcoming = a valid date after today. Unparseable values are skipped instead of crashing.
-  const isUpcoming = (date?: string | null): date is string => {
-    const d = date ? new Date(date) : null;
-    return !!d && !isNaN(+d) && d.setHours(0, 0, 0, 0) > new Date().setHours(0, 0, 0, 0);
-  };
-
-  const convertDateFormat = (date: string) =>
-    new Date(date).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+const Location = ({ name, address, photo, dates }: LocationType) => {
+  const upcoming = (dates ?? []).filter(d => d && d > today()).sort();
 
   return (
     <FadeInDirection>
@@ -42,8 +25,8 @@ const Location = ({ title, img, times }: Props) => {
             ].join(' ')}
           >
             <Image
-              src={img ? img.node.sourceUrl : `/static/images/tent.jpg`}
-              alt={title}
+              src={photo || `/static/images/tent.jpg`}
+              alt={name}
               fill
               style={{
                 objectFit: 'cover',
@@ -54,16 +37,15 @@ const Location = ({ title, img, times }: Props) => {
             />
           </span>
           <span className={styles.borderBottom}></span>
-          <span className={styles.bagelText}>{title}</span>
+          <span className={styles.bagelText}>{name}</span>
         </h5>
         <span className='text-base font-normal tracking-tighter leading-tight font-sans text-left mt-2'>
-          {[...times.map(t => t.textDate), ...times.map(t => t.dateAndTime)]
-            .filter(isUpcoming)
-            .map((date, index) => (
-              <span key={`time_${index}`}>
-                {(index ? ', ' : '') + convertDateFormat(date)}
-              </span>
-            ))}
+          {address}
+          {upcoming.map(date => (
+            <span key={date} className='block font-bold mt-2'>
+              {longDate(date)}
+            </span>
+          ))}
         </span>
       </div>
     </FadeInDirection>

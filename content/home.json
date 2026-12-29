@@ -1,0 +1,19 @@
+{
+  "title": "Mămălagel's Bagels 🥯",
+  "description": "Mămălagel's Bagels Home of the signature Mămălagel 🥯",
+  "sections": [
+    {
+      "type": "featuredBagel",
+      "title": "Mamalagel",
+      "subtitle": "Youngstown. Nostalgia. Tradition. Family. We create bagels with all these things in mind.",
+      "photo": "/uploads/featured-bagel.jpg"
+    },
+    {
+      "type": "photoQuote",
+      "title": "Mamalagel",
+      "quote": "\"I ate a toasted mamalagel with cream cheese\"",
+      "text": "The original Mamalagel [bagel] is twist on a traditional Romanian food dish called Mamaliga...mainly consisting of corn meal style porridge, best served with oooey, gooey cheese and topped with fresh herbs, our bagel is an adaptation of all of these wonderful ingredients in one!And the rest, they say, is history! Our promise to YOUngstown is to continually evolve. So don’t worry, we’re just getting started. Time to make the bagels!",
+      "photo": "/uploads/the-mamalagel.jpg"
+    }
+  ]
+}

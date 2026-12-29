@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ContactForm from './ContactForm';
 import ContactInfo from './ContactInfo';
 import FooterLinks from './FooterLinks';
+import { navItems } from '../lib/pages';
 
 export default function Footer() {
   const image = (
@@ -24,7 +25,7 @@ export default function Footer() {
             <ContactInfo />
           </div>
           <div className='w-full lg:w-1/2 lg:mx-4'>
-            <FooterLinks />
+            <FooterLinks navItems={navItems} />
           </div>
           <span className='mama-border-bottom lg:mama-border-none'></span>
           <div className='w-full flex flex-col lg:flex-row justify-end items-center lg:pl-4 lg:w-1/2'>

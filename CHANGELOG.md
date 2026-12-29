@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased: content in GitHub, no WordPress or droplet
+
+### Added
+- `content/` holds bagels, products, locations, prices, discount codes, the banner and all pages as JSON, exported from WordPress. `.pages.yml` gives them edit forms in Pages CMS.
+- Pages are built from sections (`components/Sections.tsx`): text, promotion, products, bagel menu, locations, intro, featured bagel, photo quote, special request form. New pages can join the site menu.
+- Product section (`components/ProductFeature.tsx`): photo and text side by side and offset, either way round, sliding in on scroll. Shows a price list, the bagel flavors, short facts and a button. The menu page uses it in place of the bagel grid, with sample content.
+- Products can be added to the cart and paid for with bagels. Bagel chips are now one of them (off sale).
+- Discount codes (percent or dollars off, dates, smallest order) and an announcement banner.
+- Reminder emails the day before and the morning of pickup, from a daily Vercel job.
+- `bun test`: pricing rules and content checks, run before every build.
+
+### Changed
+- Orders are priced on the server from `content/`; before, the browser sent the amount to charge. Checkout refuses if the total shown is out of date.
+- Receipts are sent through Mailgun when Stripe confirms the payment, and retried on failure. Order emails come from sales@mamalagels.com instead of no-reply@, so customers can reply. The online receipt is generated from the Stripe payment behind a signed link.
+- Orders are stored as metadata on the Stripe payment. Brunch-bag bookings are counted from it.
+- Brunch bags are behind a switch in `content/settings.json`, off by default.
+- The two WordPress location lists are one, so `/location-times` now shows locations.
+- Prices on the add buttons show as `$20.00`.
+- Scroll animations stay still for visitors whose device asks for reduced motion.
+- The smallest order is $1 instead of $5.
+
+### Fixed
+- Checkout shows the pickup location and date for bagel orders.
+- Editing a saved bagel set no longer crashes when a bagel was added since.
+- Removing one of several bagel sets no longer mixes up the ones that are left.
+
+### Removed
+- WordPress queries, `WORDPRESS_API_URL`, `USER` and `PASS`, the unused bagel-chip stock code, and `/api/wp`, `/api/email` and `/api/brunch`.
+
 ## Unreleased: dependency upgrade, App Router, TypeScript
 
 ### Upgraded (all packages to latest)

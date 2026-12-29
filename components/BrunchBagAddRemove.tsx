@@ -18,9 +18,10 @@ const BrunchBagAddRemove = ({ editGroup, bag, show }: Props) => {
     actions.updateAction({
       brunchBag: {
         ...state.data.brunchBag,
-        bags: array.filter(item => {
-          return item.id !== value;
-        }),
+        // Ids double as array positions when a set is saved, so close the gap.
+        bags: array
+          .filter(item => item.id !== value)
+          .map((item, id) => ({ ...item, id })),
       },
     });
   };

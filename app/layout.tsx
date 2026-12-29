@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { Inter, Vollkorn } from 'next/font/google';
+import Banner from '../components/Banner';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
-import { getNavItems } from '../lib/api';
 import { CMS_NAME } from '../lib/constants';
+import { navItems } from '../lib/pages';
 import '../styles/index.css';
 
 const inter = Inter({
@@ -24,17 +25,20 @@ export const metadata: Metadata = {
   description: `${CMS_NAME} Home of the signature Mămălagel 🥯`,
 };
 
-export default async function RootLayout({
+// Rebuild pages hourly so past pickup dates and ended banners drop off without a deploy.
+export const revalidate = 3600;
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const navItems = await getNavItems();
   return (
     <html lang='en' className={`${inter.variable} ${vollkorn.variable}`}>
       <body>
         <div className='min-h-screen'>
-          <main>
+          <Banner />
+          <main className='relative'>
             <Header navItems={navItems} />
             {children}
           </main>

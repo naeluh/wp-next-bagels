@@ -11,13 +11,13 @@ import { useStateMachine } from 'little-state-machine';
 import AlertModal from './AlertModal';
 import BagelNumberField from './BagelNumberField';
 import Modal from './Modal';
-import type { Bagel, Edge } from '../lib/types';
+import type { Bagel } from '../lib/types';
 
 type Props = {
   show?: boolean;
   showModal: boolean;
   setShowModal: Dispatch<SetStateAction<boolean>>;
-  bagelData: Edge<Bagel>[];
+  bagelData: Bagel[];
   bagelSetType: string;
   bagelSelectionsID: number;
 };
@@ -56,7 +56,10 @@ const BagelSelectionsModal = ({
 
   const onSubmit = (data: FieldValues) => {
     const vals = getValues();
-    const output = Object.entries(vals).map(([key, value]) => ({ key, value }));
+    const output = bagelData.map((bagel, index) => ({
+      key: bagel.name,
+      value: Number(vals[`b${index}`]) || 0,
+    }));
     state.data.bagelSelections[bagelSelectionsID] = {
       id: bagelSelectionsID,
       bagelSetType: bagelSetType,
@@ -131,8 +134,8 @@ const BagelSelectionsModal = ({
         <section className='flex-col md:flex-column flex md:justify-between'>
           {bagelData &&
             bagelData.map(
-              bagel =>
-                bagel.node.title && (
+              (bagel, index) =>
+                bagel.name && (
                   <BagelNumberField
                     bagelSet={bagelSet}
                     amount={amount}
@@ -142,8 +145,9 @@ const BagelSelectionsModal = ({
                     setValue={setValue}
                     getValues={getValues}
                     bagel={bagel}
+                    field={`b${index}`}
                     defaultValues={defaultValues}
-                    key={bagel.node.title}
+                    key={bagel.name}
                   />
                 )
             )}

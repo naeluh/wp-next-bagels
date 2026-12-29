@@ -1,38 +1,30 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Container from '../../components/Container';
-import PostBody from '../../components/PostBody';
-import PostTitle from '../../components/PostTitle';
-import { getAllPostsWithSlug, getPost } from '../../lib/api';
-import { CMS_NAME } from '../../lib/constants';
+import Sections from '../../components/Sections';
+import { pages } from '../../lib/pages';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 10;
+export const dynamicParams = false; // every page is known at build time
 
-export async function generateStaticParams() {
-  const posts = await getAllPostsWithSlug();
-  return posts.map(({ node }) => ({ slug: node.slug }));
+export const generateStaticParams = () => pages.map(({ slug }) => ({ slug }));
+
+const getPage = async ({ params }: Props) => {
+  const { slug } = await params;
+  return pages.find(page => page.slug === slug) ?? notFound();
+};
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { title, description } = await getPage(props);
+  return { title, description };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPost((await params).slug);
-  return {
-    title: `${CMS_NAME} 🥯 ${post?.title}`,
-    description: `${CMS_NAME} Mămălagels 🥯 ${post?.title} Page`,
-  };
-}
-
-export default async function Page({ params }: Props) {
-  const post = await getPost((await params).slug);
-  if (!post?.slug) notFound();
-
+export default async function Page(props: Props) {
+  const { sections } = await getPage(props);
   return (
     <Container>
-      <div className='max-w-4xl mx-auto mt-20'>
-        <PostTitle>{post.title}</PostTitle>
-        <PostBody content={post.content} />
-      </div>
+      <Sections sections={sections} />
     </Container>
   );
 }

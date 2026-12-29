@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import BagelSetAddRemove from './BagelSetAddRemove';
-import BagelChipSetAddRemove from './BagelChipSetAddRemove';
+import CartProducts from './CartProducts';
 import BrunchBagAddRemove from './BrunchBagAddRemove';
 import type { GlobalState } from 'little-state-machine';
 
@@ -20,10 +20,9 @@ type Props = {
 };
 
 const SuccessfulPaymentResponse = ({ oldState, input }: Props) => {
-  const hideBagelChipsHeaderfromOldState =
-    Object.values(oldState.bagelChips).reduce((a, b) => a + b, 0) === 0
-      ? false
-      : true;
+  const hasPickup =
+    oldState.bagelSelections.length > 0 ||
+    Object.values(oldState.products).some(n => n > 0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -81,8 +80,7 @@ const SuccessfulPaymentResponse = ({ oldState, input }: Props) => {
         </section>
       )}
 
-      {(oldState.bagelSelections.length > 0 ||
-        hideBagelChipsHeaderfromOldState) && (
+      {hasPickup && (
           <section>
             <p className='my-2 text-xl'>
               Please arrive on{' '}
@@ -109,19 +107,7 @@ const SuccessfulPaymentResponse = ({ oldState, input }: Props) => {
         </section>
       )}
 
-      {hideBagelChipsHeaderfromOldState && (
-        <section>
-          {oldState.bagelChips &&
-            Object.entries(oldState.bagelChips).map((key, value) => (
-              <BagelChipSetAddRemove
-                editChipGroup={() => {}}
-                show={false}
-                bagelChipKey={key}
-                key={String(key)}
-              />
-            ))}
-        </section>
-      )}
+      <CartProducts products={oldState.products} />
     </>
   );
 };

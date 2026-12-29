@@ -3,8 +3,9 @@ import React from 'react';
 import Button from './Button';
 import updateAction from '../lib/updateAction';
 import { useStateMachine } from 'little-state-machine';
+import type { NavItem } from '../lib/types';
 
-export default function FooterLinks() {
+export default function FooterLinks({ navItems }: { navItems: NavItem[] }) {
   const { state } = useStateMachine({ actions: { updateAction } });
   const { bagelSelections } = state.data;
   const [editBagels, setEditBagels] = React.useState('');
@@ -33,45 +34,16 @@ export default function FooterLinks() {
             fullWidth={false}
           />
         </li>
-        <li>
-          <Button
-            link
-            url={'menu'}
-            type={''}
-            text={`The Bagels`}
-            disabled={false}
-            style={{
-              transition: 'all .15s ease',
-            }}
-            fullWidth={false}
-          />
-        </li>
-        <li>
-          <Button
-            link
-            url={'location-times'}
-            type={''}
-            text={`Locations and Times`}
-            disabled={false}
-            style={{
-              transition: 'all .15s ease',
-            }}
-            fullWidth={false}
-          />
-        </li>
-        <li>
-          <Button
-            link
-            url={'special-request'}
-            type={''}
-            text={'Special 🥯 Request'}
-            disabled={false}
-            style={{
-              transition: 'all .15s ease',
-            }}
-            fullWidth={false}
-          />
-        </li>
+        {navItems.map(({ label, url }) => (
+          <li key={url}>
+            <Button
+              link
+              url={url}
+              text={label}
+              style={{ transition: 'all .15s ease' }}
+            />
+          </li>
+        ))}
       </ul>
     </>
   );

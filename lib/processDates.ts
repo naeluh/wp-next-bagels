@@ -1,6 +1,6 @@
 import moment from 'moment';
 import type { BrunchBagDay } from './processBrunchBags';
-import type { BlackOutDate, Option } from './types';
+import type { Option } from './types';
 
 const sameDay = (a: moment.MomentInput, b: moment.MomentInput) =>
   moment(a).isSame(moment(b));
@@ -8,7 +8,7 @@ const sameDay = (a: moment.MomentInput, b: moment.MomentInput) =>
 /** Upcoming Sunday delivery dates, minus sold-out days and black-out dates. */
 export default function processDates(
   data: BrunchBagDay[],
-  bbDates: BlackOutDate[]
+  bbDates: string[]
 ): Option[] {
   const afterThursday = moment().isAfter(moment().day(4));
   const start = afterThursday ? moment().day(4) : moment().day(-3);
@@ -42,9 +42,9 @@ export default function processDates(
     )
     .filter(item =>
       bbDates.every(
-        ({ blackOutDate }) =>
+        blackOutDate =>
           !sameDay(
-            moment.utc(blackOutDate, 'MM/DD/YYYY').format('DD-MMM-YYYY'),
+            moment.utc(blackOutDate, 'YYYY-MM-DD').format('DD-MMM-YYYY'),
             toDay(item.value)
           )
       )

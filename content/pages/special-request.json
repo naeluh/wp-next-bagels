@@ -1,0 +1,13 @@
+{
+  "title": "Mămălagel's Bagels 🥯 Special Request",
+  "description": "Mămălagel's Bagels Mămălagels 🥯 Special Request Page",
+  "published": true,
+  "showInMenu": true,
+  "menuLabel": "Special 🥯 Request",
+  "menuOrder": 3,
+  "sections": [
+    {
+      "type": "specialRequest"
+    }
+  ]
+}

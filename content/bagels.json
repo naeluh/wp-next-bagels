@@ -1,0 +1,117 @@
+[
+  {
+    "name": "Chocolate Chip",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Red Velvet",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Rye",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Garlic",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Pumpernickel",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Sundried Tomato",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Sriracha Everything",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Plain",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Mamalagel",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Zaatar",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Cinnamon Raisin",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Poppy Seed",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Banana Nut",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Sesame",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Everything",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Cinnamon Swirl",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Buckeye",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Triple Berry",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Asiago",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Hunky",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Jalapeno Cheddar",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Penguin City Pretzel",
+    "description": "",
+    "available": true
+  },
+  {
+    "name": "Onion",
+    "description": "",
+    "available": true
+  }
+]

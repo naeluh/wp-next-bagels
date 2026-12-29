@@ -1,30 +1,23 @@
 'use client';
 
-import useSWR from 'swr';
-import graphqlFetch from '../lib/graphqlFetch';
-import { getDataQuery } from '../lib/queries';
-import type { OrderData } from '../lib/types';
-import AddGroups from './AddGroupsForm';
+import { useEffect, useState } from 'react';
+import AddGroups, { type OrderProps } from './AddGroupsForm';
 import Container from './Container';
 import FullWidthHero from './FullWidthHero';
 import LoadingScreen from './LoadingScreen';
 
-export default function BagelsOrder() {
-  const { data, error } = useSWR(getDataQuery, graphqlFetch<OrderData>);
-
-  if (error) return <LoadingScreen error />;
-  if (!data) return <LoadingScreen />;
+export default function BagelsOrder(props: OrderProps) {
+  // The cart lives in sessionStorage, which the server can't read, so render
+  // after hydration; otherwise server and client markup differ.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <LoadingScreen />;
 
   return (
     <>
       <FullWidthHero image={`/static/images/bagels.jpg`} />
       <Container>
-        <AddGroups
-          bagelData={data.allBagels.edges}
-          pickupLocations={data.pickupLocations.edges}
-          bagelChipsData={data.allBagelChips.edges}
-          pricing={data.prices.edges}
-        />
+        <AddGroups {...props} />
       </Container>
     </>
   );

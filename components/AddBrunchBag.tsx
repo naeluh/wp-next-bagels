@@ -13,20 +13,20 @@ import BrunchBagAddRemove from './BrunchBagAddRemove';
 import processBrunchBags, { type BrunchBagDay } from '../lib/processBrunchBags';
 import moment from 'moment';
 import CheckZipCode from './CheckZipCode';
+import { formatAmountForDisplay } from '../utils/stripe-helpers';
 import type {
   Bagel,
-  BlackOutDate,
   BookedDay,
-  Edge,
   Option,
-  Prices,
+  Product,
+  Settings,
 } from '../lib/types';
 
 type Props = {
-  bagelData: Edge<Bagel>[];
-  pricing: Edge<{ prices: Prices }>[];
+  bagelData: Bagel[];
+  products: Product[];
+  settings: Settings;
   brunchBag: BookedDay[] | undefined;
-  brunchBagBlackOutDates: BlackOutDate[];
 };
 
 // brunchBagData starts as [] in the store; reading .dates/.bb off it yields undefined either way.
@@ -34,15 +34,15 @@ type BrunchBagData = { dates?: Option[]; bb?: BrunchBagDay[] };
 
 const AddBrunchBag = ({
   bagelData,
-  pricing,
+  products,
+  settings,
   brunchBag,
-  brunchBagBlackOutDates,
 }: Props) => {
   const router = useRouter();
   const { state, actions } = useStateMachine({ actions: { updateAction } });
   const [bagelID, setBagelID] = useState(state.data.brunchBag.bags.length);
-  const priceSmall = Number(pricing[0].node.prices.brunchBagSmall);
-  const priceLarge = Number(pricing[0].node.prices.brunchBagLarge);
+  const priceSmall = settings.brunchBags.small;
+  const priceLarge = settings.brunchBags.large;
   const [brunchBagType, setBrunchBagType] = useState('');
   const [brunchBagID, setBrunchBagId] = useState(
     state.data.brunchBag.bags.length
@@ -76,7 +76,10 @@ const AddBrunchBag = ({
     if (brunchBag) {
       const process = async (data: BookedDay[] | undefined) => {
         actions.updateAction({
-          brunchBagData: await processBrunchBags(data, brunchBagBlackOutDates),
+          brunchBagData: await processBrunchBags(
+            data,
+            settings.brunchBags.blackoutDates ?? []
+          ),
         });
       };
 
@@ -154,7 +157,7 @@ const AddBrunchBag = ({
             <Button
               type={'button'}
               style={{ transition: 'all .15s ease' }}
-              text={`Add Large - ${priceLarge}.00`}
+              text={`Add Large - ${formatAmountForDisplay(priceLarge, 'usd')}`}
               disabled={false}
               onClick={e => addGroup('large')}
               fullWidth={false}
@@ -170,7 +173,7 @@ const AddBrunchBag = ({
             <Button
               type={'button'}
               style={{ transition: 'all .15s ease' }}
-              text={`Add Small - ${priceSmall}.00`}
+              text={`Add Small - ${formatAmountForDisplay(priceSmall, 'usd')}`}
               disabled={false}
               onClick={e => addGroup('small')}
               fullWidth={false}
@@ -200,7 +203,7 @@ const AddBrunchBag = ({
         brunchBagID={brunchBagID}
       />
       <section className='my-8'>
-        <TotalCost pricing={pricing} />
+        <TotalCost settings={settings} products={products} />
       </section>
       <section className={`${styles.grid} mb-12`}>
         <Button

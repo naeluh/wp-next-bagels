@@ -1,57 +1,32 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import updateAction from '../lib/updateAction';
 import { useStateMachine } from 'little-state-machine';
-import type { Edge, Prices } from '../lib/types';
+import type { Product, Settings } from '../lib/types';
+import { formatAmountForDisplay } from '../utils/stripe-helpers';
 
 type Props = {
-  pricing: Edge<{ prices: Prices }>[];
+  settings: Settings;
+  products: Product[];
 };
 
-const TotalCost = ({ pricing }: Props) => {
+// Running total while ordering. The amount charged is priced again on the
+// server (lib/pricing.ts), which also adds fees and discounts.
+const TotalCost = ({ settings, products }: Props) => {
   const { actions, state } = useStateMachine({ actions: { updateAction } });
-  const [cost, setCost] = useState(0);
-  const priceHalfDozen = Number(pricing[0].node.prices.halfDozenPrice);
-  const priceDozen = Number(pricing[0].node.prices.dozenPrice);
-  const priceChips = Number(pricing[0].node.prices.bagelChipsPrice);
-  const priceSmall = Number(pricing[0].node.prices.brunchBagSmall);
-  const priceLarge = Number(pricing[0].node.prices.brunchBagLarge);
+  const { bagelSelections, brunchBag, products: picked } = state.data;
 
-  useEffect(() => {
-    const bagelChips = Object.values(state.data.bagelChips).reduce(
-      (a, b) => a + b,
-      0
-    );
-    const larges =
-      state.data.brunchBag.bags.length > 0
-        ? state.data.brunchBag.bags.filter(s => s.type === 'large')
-        : [];
-    const smalls =
-      state.data.brunchBag.bags.length > 0
-        ? state.data.brunchBag.bags.filter(s => s.type === 'small')
-        : [];
-    const bagelDozens =
-      state.data.bagelSelections.length > 0
-        ? state.data.bagelSelections.filter(s => s.bagelSetType === 'dozen')
-        : [];
-    const bagelHalfDozens =
-      state.data.bagelSelections.length > 0
-        ? state.data.bagelSelections.filter(s => s.bagelSetType !== 'dozen')
-        : [];
-    let largeCost = larges.length * priceLarge;
-    let smallCost = smalls.length * priceSmall;
-    let bagelDozenCost = bagelDozens.length * priceDozen;
-    let bagelHalfDozenCost = bagelHalfDozens.length * priceHalfDozen;
-    let bagelChipsCost = bagelChips * priceChips;
-    setCost(
-      bagelDozenCost +
-        bagelHalfDozenCost +
-        bagelChipsCost +
-        largeCost +
-        smallCost
-    );
-  }, [state]);
+  let cost = 0;
+  for (const { bagelSetType } of bagelSelections) {
+    cost +=
+      bagelSetType === 'dozen' ? settings.dozenPrice : settings.halfDozenPrice;
+  }
+  for (const { type } of brunchBag.bags) {
+    cost += type === 'large' ? settings.brunchBags.large : settings.brunchBags.small;
+  }
+  for (const { name, price } of products) cost += price * (picked[name] ?? 0);
+  cost = Math.round(cost * 100) / 100;
 
   useEffect(() => {
     actions.updateAction({
@@ -64,7 +39,7 @@ const TotalCost = ({ pricing }: Props) => {
       <p className='text-2xl font-serif font-black'>
         Total:{' '}
         <span className='font-normal font-sans'>
-          ${state.data.totalCost}.00
+          {formatAmountForDisplay(cost, 'usd')}
         </span>
       </p>
     </div>
