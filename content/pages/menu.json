@@ -11,6 +11,93 @@
       "text": "Please eat or freeze our fresh bagels (no preservatives) within 24 hours of purchase. If you're freezing them and like your bagels toasted, slice them first so they can go straight from the freezer to the toaster. If frozen whole, let them thaw on the counter for at least 30 minutes, or microwave for about 10–30 seconds to defrost, then toast and enjoy! Bagels will last in the freezer for 3 to 4 months.",
       "note": "PRICING\r\nSingle $2.50 | Half Dozen $12 | Baker's Dozen $20",
       "type": "intro"
+    },
+    {
+      "type": "productFeature",
+      "title": "Fresh Bagels",
+      "subtitle": "Mix and match any flavors",
+      "text": "Fill a half dozen or a baker's dozen with whatever you like. All one flavor, or a different bagel for everyone at the table.",
+      "photo": "/uploads/fresh-bagels.jpg",
+      "photoSide": "left",
+      "prices": [
+        {
+          "label": "Single",
+          "price": 2.5,
+          "note": "1 bagel"
+        }
+      ],
+      "bagelPrices": true,
+      "flavors": true,
+      "details": [
+        {
+          "label": "Ordering",
+          "text": "Order online at least 3 days before your pickup date."
+        },
+        {
+          "label": "Freshness",
+          "text": "No preservatives, so eat or freeze within 24 hours."
+        },
+        {
+          "label": "Freezing",
+          "text": "Slice first. Keeps 3 to 4 months in the freezer."
+        }
+      ],
+      "buttonLabel": "Order now",
+      "buttonLink": "bagels"
+    },
+    {
+      "type": "productFeature",
+      "title": "The Mămălagel",
+      "subtitle": "Our signature bagel",
+      "text": "A twist on mămăligă, the traditional Romanian corn meal porridge served with gooey cheese and fresh herbs. We put all of that into one bagel.",
+      "photo": "/uploads/the-mamalagel.jpg",
+      "photoSide": "right",
+      "prices": [
+        {
+          "label": "Single",
+          "price": 2.5,
+          "note": "1 bagel"
+        }
+      ],
+      "bagelPrices": false,
+      "flavors": false,
+      "details": [
+        {
+          "label": "Try it",
+          "text": "Toasted, with cream cheese."
+        },
+        {
+          "label": "In a box",
+          "text": "Pick it as a flavor in any half dozen or baker's dozen."
+        }
+      ],
+      "buttonLabel": "Order now",
+      "buttonLink": "bagels"
+    },
+    {
+      "type": "productFeature",
+      "title": "Penguin City Pretzel",
+      "subtitle": "Pretzel crust, coarse salt",
+      "text": "A bagel with a dark, shiny pretzel crust and a sprinkle of coarse salt on top.",
+      "photo": "/uploads/penguin-city-pretzel.jpg",
+      "photoSide": "left",
+      "prices": [
+        {
+          "label": "Single",
+          "price": 2.5,
+          "note": "1 bagel"
+        }
+      ],
+      "bagelPrices": false,
+      "flavors": false,
+      "details": [
+        {
+          "label": "In a box",
+          "text": "Pick it as a flavor in any half dozen or baker's dozen."
+        }
+      ],
+      "buttonLabel": "Order now",
+      "buttonLink": "bagels"
     }
   ]
 }

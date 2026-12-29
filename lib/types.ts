@@ -61,6 +61,20 @@ export type Section =
   | { type: 'intro'; heading?: string; text?: string; note?: string }
   | { type: 'bagelMenu' }
   | { type: 'products'; heading?: string }
+  | {
+      type: 'productFeature';
+      title?: string;
+      subtitle?: string;
+      text?: string;
+      photo?: string;
+      photoSide?: 'left' | 'right';
+      prices?: { label: string; price: number; note?: string }[];
+      bagelPrices?: boolean;
+      flavors?: boolean;
+      details?: { label: string; text: string }[];
+      buttonLabel?: string;
+      buttonLink?: string;
+    }
   | { type: 'locations'; heading?: string }
   | { type: 'text'; heading?: string; body?: string }
   | {

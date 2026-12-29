@@ -16,6 +16,7 @@ live a few minutes later.
 | --- | --- |
 | Take a bagel off the menu, or bring it back | **Bagels**: open it, switch **Available** |
 | Sell something new | **Products**: add an item, set the price, add a photo, switch **For sale** on |
+| Show a product on a page, photo beside text | **Pages**: open the page, add the section **Product with photo (side by side)**, one per product. **Photo side** flips it. This only shows the product; to sell it online, add it to **Products** too. |
 | Add pickup dates | **Locations and dates**: open the location, add dates. Online orders close 3 days before each date, and past dates disappear by themselves. |
 | Change bagel prices or the yellow bar on top | **Prices and banner** |
 | Make a discount code | **Discount codes**. This list is public, so don't put secret codes in it. |
@@ -27,8 +28,9 @@ build (two bagels with the same name, for example). The last good version of the
 site stays up. Undo the change, or look at the failed deployment in Vercel:
 its log names the problem.
 
-The menu page's price line is plain text on that page, so change it there too
-when prices change.
+The menu page's price line, and the prices typed into a product section, are
+plain text on that page, so change them there too when prices change. The half
+dozen and dozen prices in a product section follow **Prices and banner**.
 
 ## Stack
 

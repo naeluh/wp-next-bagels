@@ -1,13 +1,18 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { useSpring, animated } from '@react-spring/web';
+import { useSpring, useReducedMotion, animated } from '@react-spring/web';
 
-// Fades children up into view the first time they scroll into the viewport.
+// Fades children into view the first time they scroll into the viewport, moving
+// from x, y (pixels) to their place. Up from below by default.
 type Props = {
   children?: React.ReactNode;
+  x?: number;
+  y?: number;
+  className?: string;
 };
 
-const FadeInDirection = ({ children }: Props) => {
+const FadeInDirection = ({ children, x = 0, y = 100, className }: Props) => {
+  useReducedMotion(); // turns the movement off for people who ask their device for that
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setVisible] = useState(false);
 
@@ -28,10 +33,10 @@ const FadeInDirection = ({ children }: Props) => {
   const props = useSpring({
     delay: 0.2,
     opacity: isVisible ? 1 : 0,
-    transform: isVisible ? 'translateY(0px)' : 'translateY(100px)',
+    transform: isVisible ? 'translate(0px, 0px)' : `translate(${x}px, ${y}px)`,
   });
   return (
-    <animated.div ref={ref} style={props}>
+    <animated.div ref={ref} style={props} className={className}>
       {children}
     </animated.div>
   );

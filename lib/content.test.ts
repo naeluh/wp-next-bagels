@@ -36,6 +36,7 @@ describe('content files', () => {
       settings.brunchBags.small,
       settings.brunchBags.large,
       ...lists.products.map(p => p.price),
+      ...sections.flatMap(s => s.prices ?? []).map(p => p.price),
       ...lists.promos.map(p => p.value),
     ];
     for (const price of prices) {
@@ -85,7 +86,9 @@ describe('content files', () => {
         const field = fields.find(f => f.name === key);
         expect(field, `${where}.${key}`).toBeDefined();
         if (field.component) checkSections(inner, where);
-        else if (field.fields) check(inner, field.fields, `${where}.${key}`);
+        else if (field.fields) {
+          for (const item of [inner ?? []].flat()) check(item, field.fields, `${where}.${key}`);
+        }
       }
     };
     const checkSections = (items: any[], where: string) => {

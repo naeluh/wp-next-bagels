@@ -38,6 +38,45 @@ components:
           - { name: photo, label: Photo, type: image }
           - { name: buttonLabel, label: Button text, type: string, description: "For example: Order now" }
           - { name: buttonLink, label: Button link, type: string, description: "A page on this site, like bagels or menu, or a full web address." }
+      - name: productFeature
+        label: Product with photo (side by side)
+        fields:
+          - { name: title, label: Name, type: string }
+          - { name: subtitle, label: Subtitle, type: string }
+          - { name: text, label: Description, type: text }
+          - { name: photo, label: Photo, type: image }
+          - name: photoSide
+            label: Photo side
+            type: select
+            default: left
+            description: "Switch between left and right from one product to the next. On phones the photo is always on top."
+            options:
+              values:
+                - { value: left, label: Photo left }
+                - { value: right, label: Photo right }
+          - name: prices
+            label: Prices
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{label}" }
+            description: "Only shown here. What customers pay online comes from Prices and banner and the Products list."
+            fields:
+              - { name: label, label: Size, type: string, required: true, description: "For example: Single" }
+              - { name: price, label: Price in dollars, type: number, required: true, options: { min: 0.01, max: 500 } }
+              - { name: note, label: Small text, type: string, description: "Optional. For example: 1 bagel" }
+          - { name: bagelPrices, label: Add the half dozen and dozen prices, type: boolean, default: false, description: "Taken from Prices and banner, so they are always up to date." }
+          - { name: flavors, label: List all bagel flavors, type: boolean, default: false, description: "Taken from the Bagels list." }
+          - name: details
+            label: Good to know
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{label}" }
+            description: "Short facts, like allergens, storage or how to order."
+            fields:
+              - { name: label, label: Label, type: string, required: true, description: "For example: Allergens" }
+              - { name: text, label: Text, type: string, required: true }
+          - { name: buttonLabel, label: Button text, type: string, default: Order now }
+          - { name: buttonLink, label: Button link, type: string, default: bagels, description: "A page on this site, like bagels or menu, or a full web address." }
       - name: products
         label: Products (from the Products list)
         fields:

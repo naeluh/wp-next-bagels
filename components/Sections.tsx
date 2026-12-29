@@ -11,6 +11,7 @@ import FeaturedBagel from './FeaturedBagel';
 import LocationsTimes from './LocationsTimes';
 import PostBody from './PostBody';
 import PostTitle from './PostTitle';
+import ProductFeature from './ProductFeature';
 import SpecialRequestForm from './SpecialRequestForm';
 
 const HEADING =
@@ -38,6 +39,8 @@ const renderSection = (s: Section) => {
       return <BagelList {...s} />;
     case 'bagelMenu':
       return <BagelDetails bagels={bagels} />;
+    case 'productFeature':
+      return <ProductFeature {...s} />;
     case 'locations':
       return (
         <LocationsTimes

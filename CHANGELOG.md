@@ -5,6 +5,7 @@
 ### Added
 - `content/` holds bagels, products, locations, prices, discount codes, the banner and all pages as JSON, exported from WordPress. `.pages.yml` gives them edit forms in Pages CMS.
 - Pages are built from sections (`components/Sections.tsx`): text, promotion, products, bagel menu, locations, intro, featured bagel, photo quote, special request form. New pages can join the site menu.
+- Product section (`components/ProductFeature.tsx`): photo and text side by side and offset, either way round, sliding in on scroll. Shows a price list, the bagel flavors, short facts and a button. The menu page uses it in place of the bagel grid, with sample content.
 - Products can be added to the cart and paid for with bagels. Bagel chips are now one of them (off sale).
 - Discount codes (percent or dollars off, dates, smallest order) and an announcement banner.
 - Reminder emails the day before and the morning of pickup, from a daily Vercel job.
@@ -17,6 +18,7 @@
 - Brunch bags are behind a switch in `content/settings.json`, off by default.
 - The two WordPress location lists are one, so `/location-times` now shows locations.
 - Prices on the add buttons show as `$20.00`.
+- Scroll animations stay still for visitors whose device asks for reduced motion.
 - The smallest order is $1 instead of $5.
 
 ### Fixed
